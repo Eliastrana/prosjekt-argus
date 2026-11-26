@@ -74,21 +74,19 @@ normalisation reads were confirmed to follow the corrected values.
 \begin{table}[H]
 \centering
 \caption{Conversions between MEPS as served and the quantities Bris
-expects. Each is silent if skipped.}
+expects. Each gives plausible values if skipped.}
 \label{tab:conversions}
 \small
-\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{lll}
 \toprule
 Variable & As served & As expected \\
 \midrule
-10\,m wind       & relative to the Lambert grid & relative to the earth \\
-2\,m dew point   & relative humidity as a fraction & dew point in kelvin \\
-Vertical wind    & m\,s$^{-1}$ & Pa\,s$^{-1}$ \\
-Precipitation    & kg\,m$^{-2}$ (mm) & m \\
+10\,m wind     & grid-relative             & earth-relative \\
+2\,m dew point & rel.\ humidity (fraction) & dew point (K) \\
+Vertical wind  & m\,s$^{-1}$               & Pa\,s$^{-1}$ \\
+Precipitation  & kg\,m$^{-2}$ (mm)         & m \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}
 \end{table}
 
 \paragraph{Checking before training.}
