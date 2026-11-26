@@ -723,12 +723,17 @@
   .paper-layout { grid-template-columns: 13rem minmax(0, 1fr); }
   .paper-toc { position: sticky; top: 6rem; align-self: start; max-height: calc(100vh - 8rem); overflow-y: auto; }
 }
-.paper-toc { font-size: 0.85rem; }
+.paper-toc { font-size: 0.85rem; scrollbar-width: none; -ms-overflow-style: none; }
+.paper-toc::-webkit-scrollbar { display: none; }
 .paper-toc-title { color: rgb(var(--muted)); font-weight: 600; margin-bottom: 0.6rem; }
 .paper-toc ol { display: flex; flex-direction: column; gap: 0.35rem; }
 .paper-toc li.is-sub { padding-left: 1.1rem; font-size: 0.8rem; }
 .paper-toc a { color: rgb(var(--muted)); display: flex; gap: 0.45rem; text-decoration: none; }
+.paper-toc a { border-left: 2px solid transparent; margin-left: -0.75rem; padding: 0.1rem 0 0.1rem calc(0.75rem - 2px); transition: color 150ms, border-color 150ms; }
 .paper-toc a:hover { color: rgb(var(--foreground)); }
+.paper-toc a.is-parent { color: rgb(var(--foreground)); }
+.paper-toc a.is-active { color: rgb(var(--accent)); border-left-color: rgb(var(--accent)); font-weight: 500; }
+.paper-toc a.is-active .paper-num { color: rgb(var(--accent)); }
 
 .paper { max-width: 44rem; min-width: 0; font-size: 1.0625rem; line-height: 1.75; }
 .paper-header { border-bottom: 1px solid rgb(var(--foreground) / 0.1); padding-bottom: 2rem; margin-bottom: 2rem; }

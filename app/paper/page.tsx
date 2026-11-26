@@ -7,6 +7,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import "katex/dist/katex.min.css";
 import { loadPaper, type Block } from "@/lib/latex";
+import PaperToc from "@/app/components/PaperToc";
 
 const meta = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), "content", "paper", "paper.json"), "utf8"),
@@ -161,19 +162,7 @@ export default function PaperPage() {
     <main className="min-h-screen bg-background text-foreground">
       <div className="page-shell">
         <div className="paper-layout">
-          <nav aria-label="Innhold" className="paper-toc">
-            <div className="paper-toc-title">Innhold</div>
-            <ol>
-              {toc.map((t) => (
-                <li key={t.id} className={t.level === 2 ? "is-sub" : ""}>
-                  <a href={`#${t.id}`}>
-                    {t.number ? <span className="paper-num">{t.number}</span> : null}
-                    <span dangerouslySetInnerHTML={{ __html: t.html }} />
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <PaperToc toc={toc} />
 
           <article className="paper">
             <header className="paper-header">
