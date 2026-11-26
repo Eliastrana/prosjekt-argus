@@ -6,6 +6,7 @@ import BrisShowcase from "./components/BrisShowcase";
 import Presentation from "@/app/components/Presentation";
 import ComputeUsage from "./components/ComputeUsage";
 import ModelSpotlight from "./components/ModelSpotlight";
+import PaperTeaser from "./components/PaperTeaser";
 
 export default function HomePage() {
   return (
@@ -26,6 +27,8 @@ export default function HomePage() {
           <RelevantPapers />
 
           <BrisShowcase />
+
+          <PaperTeaser />
 
         <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
           {/*<Link*/}

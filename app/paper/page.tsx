@@ -15,7 +15,7 @@ const meta = JSON.parse(
 
 export const metadata: Metadata = {
   title: `${meta.title} | Prosjekt Argus`,
-  description: "Masteroppgaven om finjustering av Bris for kraftig nedbør, lest som nettside.",
+  description: "ICML-bidraget om finjustering av Bris for kraftig nedbør, lest som nettside.",
 };
 
 function WaveFigure() {
