@@ -1,0 +1,118 @@
+% House style: no colons or em dashes in prose, ranges written with "to".
+% Floats use [H] (float package) so they sit where the text puts them.
+
+\section{Background}
+\label{sec:background}
+
+\subsection{A Probabilistic Weather Model}
+\label{sec:bris}
+
+A deterministic model maps the current state of the atmosphere to one
+future state. A probabilistic model instead produces an ensemble, a set of
+$M$ equally likely future states, by feeding the network the same initial
+state together with different random noise. The spread of the members
+expresses how uncertain the forecast is, and the share of members above a
+threshold is a forecast probability.
+
+Bris is such a model, developed by MET Norway \todo{cite Nordhagen et al.}.
+It is a graph neural network with an encoder, a processor and a decoder,
+and it runs on a stretched grid with 2.5\,km resolution over the Nordic
+countries and coarser resolution over the rest of the globe. It steps the
+state forward six hours at a time from MEPS and IFS analyses, and it was
+trained with an almost-fair CRPS loss over the ensemble and a spectral
+term, described in Sections~\ref{sec:crps} and~\ref{sec:spectral-loss}.
+
+\subsection{CRPS and Its Threshold-Weighted Form}
+\label{sec:crps}
+
+For a forecast distribution $F$ and an observation $y$, the continuous
+ranked probability score is
+\begin{equation}
+  \mathrm{CRPS}(F, y) = \mathbb{E}\lvert X - y\rvert
+    - \tfrac12\,\mathbb{E}\lvert X - X'\rvert ,
+\end{equation}
+where $X$ and $X'$ are independent draws from $F$. For an ensemble
+$x_1,\dots,x_M$ the fair estimator replaces the second expectation with
+the mean over distinct pairs,
+\begin{equation}
+  \begin{aligned}
+  \mathrm{fCRPS} = {} & \frac1M\sum_{m=1}^{M}\lvert x_m - y\rvert \\
+    & - \frac{1}{2M(M-1)}\sum_{m\neq m'}\lvert x_m - x_{m'}\rvert ,
+  \end{aligned}
+\end{equation}
+which does not reward an ensemble for being too narrow. The almost-fair
+CRPS used to train Bris mixes the fair and the plain estimator with
+weight $\alpha$ \todo{cite Lang et al.}.
+
+The threshold-weighted CRPS scores only what happens above a threshold
+$t$, by applying the chaining function $v(x) = \max(x, t)$ to every member
+and to the observation before scoring,
+\begin{equation}
+  \mathrm{twCRPS}_t(x_{1:M}, y) = \mathrm{CRPS}\bigl(v(x_{1:M}),\, v(y)\bigr).
+  \label{eq:twcrps}
+\end{equation}
+A forecast and an observation that both stay below $t$ score zero, so the
+term is silent on ordinary days and acts only where either the forecast
+or the truth is heavy. With $t \to -\infty$ the chaining does nothing and
+the term is the plain CRPS of that variable.
+
+\subsection{Spectral Loss on Fourier Coefficients}
+\label{sec:spectral-loss}
+
+The two-dimensional Fourier transform splits a field into waves of
+different sizes. Each Fourier coefficient measures how much of one wave is
+present. Scoring the coefficients penalises forecasts that have too much
+or too little detail at a given scale, which a point-by-point score
+cannot detect.
+\begin{equation}
+  \hat x(k_x, k_y) = \sum_{p=0}^{N_x-1}\sum_{q=0}^{N_y-1} x(p, q)\,
+    e^{-2\pi i\left(\frac{k_x p}{N_x} + \frac{k_y q}{N_y}\right)}
+  \label{eq:fourier}
+\end{equation}
+Here $x(p, q)$ is the field at grid point $(p, q)$ on an $N_x \times N_y$
+grid, and $\hat x(k_x, k_y)$ is the complex coefficient of the wave with
+wavenumbers $(k_x, k_y)$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \draw[->] (0,0) -- (2.4,0) node[right] {\scriptsize $p$};
+  \draw[->] (0,-0.5) -- (0,0.6);
+  \draw[domain=0:2.2,samples=60,smooth] plot (\x,{0.35*sin(4.3*\x r)});
+  \draw[->,thick] (2.8,0) -- (3.5,0);
+  \draw[->] (3.9,0) -- (6.3,0) node[right] {\scriptsize $k$};
+  \draw[->] (3.9,0) -- (3.9,0.6);
+  \draw[very thick] (4.5,0) -- (4.5,0.45);
+  \draw[very thick] (5.7,0) -- (5.7,0.45);
+  \node[below] at (1.1,-0.5) {\scriptsize field $x(p,q)$};
+  \node[below] at (5.1,-0.5) {\scriptsize coefficients $\hat x(k_x,k_y)$};
+\end{tikzpicture}
+\caption{A smooth wave (left) has energy at only one wavenumber and its
+mirror (right). Noise would spread energy over many wavenumbers.}
+\label{fig:wave}
+\end{figure}
+
+The spectral loss applies the almost-fair CRPS to these coefficients,
+comparing the ensemble members with the analysis. A circular mask removes
+only the highest diagonal frequencies, the shaded corners of the Fourier
+square in Figure~\ref{fig:mask}, keeping about 79\,\% of the
+coefficients. It is added to the point-wise loss with weight 0.1.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.8]
+  \fill[gray!35] (-1,-1) rectangle (1,1);
+  \fill[white] (0,0) circle (1);
+  \draw (-1,-1) rectangle (1,1);
+  \draw[blue, thick] (0,0) circle (1);
+  \draw[->] (-1.2,0) -- (1.4,0) node[right] {\scriptsize $k_x$};
+  \draw[->] (0,-1.2) -- (0,1.4) node[above] {\scriptsize $k_y$};
+\end{tikzpicture}
+\caption{The circular mask on the Fourier square. The shaded corners, the
+highest diagonal frequencies, are left out of the spectral loss.}
+\label{fig:mask}
+\end{figure}
+
+The point-wise loss rewards forecasts that place values correctly at each
+grid point, while the spectral loss rewards forecasts with the correct
+amount of detail at each spatial scale.

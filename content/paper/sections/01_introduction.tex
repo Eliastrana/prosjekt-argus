@@ -1,0 +1,28 @@
+% House style: no colons or em dashes in prose, ranges written with "to".
+% Floats use [H] (float package) so they sit where the text puts them.
+
+\section{Introduction}
+
+% Keep the first two paragraphs of the current draft, then replace the
+% third with the following.
+
+This work adds one term to the training loss of Bris, a kernel CRPS on
+precipitation over the limited-area domain, and fine-tunes the released
+weights for 2\,000 steps. The question is whether such a term makes the
+model better at heavy precipitation without making the rest of the
+forecast worse, and whether the gain survives when the forecast is judged
+the way the forecasting centre judges it.
+
+The contributions are the following.
+\begin{itemize}
+  \item A way to fine-tune Bris from its released inference checkpoint,
+        with training data rebuilt from public sources, on one GPU.
+  \item A controlled comparison of tail terms with and without a
+        threshold, against a control arm that differs only in the loss,
+        replicated over three training seeds.
+  \item Evidence that the gain lies in how well the model ranks wet days,
+        while the raw forecast becomes too wet, and a first attempt to
+        correct that in training rather than after it.
+  \item An evaluation protocol where every primary endpoint is frozen
+        before the forecasts it scores exist.
+\end{itemize}

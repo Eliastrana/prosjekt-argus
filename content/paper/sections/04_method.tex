@@ -1,0 +1,258 @@
+% House style: no colons or em dashes in prose, ranges written with "to".
+% Floats use [H] (float package) so they sit where the text puts them.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Reverse Engineering of Bris}
+\label{sec:reverse}
+
+MET Norway has made the Bris weights and configuration files available on
+Hugging Face and provides an open-source inference package on GitHub
+\todo{link}, which was used to produce all forecasts in this work. The
+released material does not cover training. There are no training datasets
+in Anemoi format, the training checkpoint cannot be loaded with the
+library versions the package pins, and the configuration files record
+what MET Norway ran with rather than what the model needs. Fine-tuning
+therefore required rebuilding four things, the weights in a loadable form,
+the graph, the input specification and the training data.
+
+\paragraph{Weights.}
+Two checkpoints are released. The training checkpoint is the one transfer
+learning expects, but it unpickles into a module of a development build of
+\texttt{anemoi-models} that the pinned version does not contain. The
+inference checkpoint opens, but it holds a pickled model object, while
+Anemoi's transfer learning expects a dictionary with a state dict. The
+weights were therefore taken out of the inference object and written as a
+state dict. Anemoi loads such a file with \texttt{strict=False} and
+discards the list of keys it could not match, so a file with the wrong key
+names would load nothing and train a randomly initialised model without
+any error. The key names were therefore checked against those of the
+training checkpoint, read by stubbing the missing module just far enough
+to unpickle it, and every weight was confirmed to load.
+
+\paragraph{Graph.}
+The training configuration tells Anemoi to build the stretched-grid graph
+from scratch, 1\,359\,281 data nodes and 261\,634 hidden nodes over three
+edge types, which takes hours and a large amount of memory. The inference
+checkpoint already carries the graph the model was trained with, so it was
+extracted and used as is, which makes it identical by construction rather
+than by a rebuild that ought to match.
+
+\paragraph{Input specification.}
+A checkpoint stores the variable list, its split into prognostic, forcing
+and diagnostic variables, and the order the model reads them in. These
+were read from the checkpoint and used to write the dataset recipes, so
+the rebuilt data has exactly the variables of Bris in the order the
+model expects. The temporal split of the checkpoint was kept as well.
+
+\paragraph{Training data.}
+The model reads a cutout of two datasets, MEPS at 2.5\,km over the Nordic
+domain and IFS operational analyses at N320 over the globe, merged so that
+MEPS replaces IFS inside its domain. Both were rebuilt with
+\texttt{anemoi-datasets}, IFS from MARS and MEPS from the OPeNDAP archive
+of MET Norway, from October 2023 onwards in yearly files that Anemoi
+concatenates at training time. Four runtime patches to
+\texttt{anemoi-datasets} 0.5.24 were needed to build them at all. None of
+them changes the computed values.
+
+\paragraph{Unit conversions.}
+The conversion filters of \texttt{anemoi-datasets} 0.5.24 do not work on
+OPeNDAP input, so the MEPS recipe only renames each field to its ECMWF
+name, and the values were converted afterwards in a separate pass
+(Table~\ref{tab:conversions}). Each of these errors gives values that look
+plausible, finite, smooth and in the right units, which is why every one
+was checked directly rather than assumed. The wind rotation preserves
+speed exactly, so no statistic can reveal whether it was applied. It was
+verified from how the angle between the wind and the pressure gradient
+varies across the domain, where the rotation swings by about 65 degrees
+from west to east. A variable-by-variable comparison of the two halves of
+the cutout found the factor of a thousand in precipitation, which is
+corrected in the data loader, and the dataset statistics that the
+normalisation reads were confirmed to follow the corrected values.
+
+\begin{table}[H]
+\centering
+\caption{Conversions between MEPS as served and the quantities Bris
+expects. Each is silent if skipped.}
+\label{tab:conversions}
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lll}
+\toprule
+Variable & As served & As expected \\
+\midrule
+10\,m wind       & relative to the Lambert grid & relative to the earth \\
+2\,m dew point   & relative humidity as a fraction & dew point in kelvin \\
+Vertical wind    & m\,s$^{-1}$ & Pa\,s$^{-1}$ \\
+Precipitation    & kg\,m$^{-2}$ (mm) & m \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Checking before training.}
+A free H200 could take days to obtain, so every training configuration was
+first built on a CPU up to the point where data is read, which catches
+missing keys, wrong class names and memory settings before a job enters
+the queue.
+
+\subsection{Data Retrieval and Preparation}
+\label{sec:data}
+
+The training data are the rebuilt MEPS and IFS datasets of
+Section~\ref{sec:reverse}, from October 2023 to March 2025 for training
+and April to July 2025 for validation. \todo{number of states, size on
+disk.} The normalisation statistics are computed from these datasets, as
+Anemoi does for any dataset.
+
+Observations come from Frost, the observation archive of MET Norway.
+Hourly precipitation is summed to six-hour and to daily totals, a gauge
+is kept only if its quality flag is at most 4 and it lies within 5\,km of
+a grid point, and hourly values outside 0 to 50\,mm are set missing.
+\todo{number of gauges for precipitation, temperature and wind.}
+
+\subsection{Anemoi}
+\label{sec:anemoi}
+
+Anemoi is an open-source framework from ECMWF and a group of European
+meteorological services for building data-driven weather models. It
+provides packages for creating training datasets
+(\texttt{anemoi-datasets}), building the graph the model runs on
+(\texttt{anemoi-graphs}), defining and training models
+(\texttt{anemoi-models} and \texttt{anemoi-training}), and running
+inference. Models are built as an encoder, a processor and a decoder,
+with graph-transformer layers that map the data grid onto a coarser
+hidden grid and back. Training is configured with Hydra and run with
+PyTorch Lightning. Bris is implemented in Anemoi, which is why a
+checkpoint stores its own variable list, index groups, normalisation
+statistics and graph. This work used \texttt{anemoi-training} 0.5.1 and
+\texttt{anemoi-datasets} 0.5.24.
+
+\subsection{The Tail Term}
+\label{sec:tail}
+
+The fine-tuning loss is Bris's own loss with one term added,
+\begin{equation}
+  \mathcal L = \mathcal L_{\mathrm{afCRPS}}
+    + 0.1\,\mathcal L_{\mathrm{spec}}
+    + \gamma\,\mathcal L_{\mathrm{tail}} ,
+  \label{eq:loss}
+\end{equation}
+where $\mathcal L_{\mathrm{tail}}$ is the almost-fair kernel CRPS of
+Eq.~\eqref{eq:twcrps} applied to precipitation only, and only on the
+limited-area nodes. The threshold $t$ is given in the model's normalised
+units. Variant A uses the value that corresponds to 20\,mm per six hours,
+variants B and D 5\,mm, and the variant without a threshold, called
+Pavo, sets $t$ so low that the chaining never acts. Pavo is therefore an
+extra, heavily weighted CRPS on precipitation over the Nordic domain.
+
+The weight $\gamma$ cannot be read from the loss values of an ordinary
+batch, because the term is near zero on most states. Instead, the frozen
+model was run over the most extreme training states found by a ranking of
+domain precipitation, and the ratio of the tail term to the full
+loss on those states was measured. $\gamma$ was set so that the term is one tenth of
+the loss on such a state for A ($\gamma = 1371.6$) and one eleventh for
+Pavo ($\gamma = 39.09$). \todo{say how many states and from which months.}
+
+\subsection{Training}
+\label{sec:training}
+
+All runs start from the released Bris weights and take 2\,000 optimiser
+steps of one six-hour step each, with learning rate $3.75\cdot10^{-6}$
+\todo{schedule and warm-up}. The kernel CRPS needs an ensemble during
+training, and three members was the largest that fit on one NVIDIA H200
+NVL, at 143.0 of 143.8\,GiB. A run takes about 18.5 hours. The control
+arm is trained with exactly Eq.~\eqref{eq:loss} with $\gamma = 0$, on the
+same seed, so a pair of runs shares sample order and ensemble noise and
+differs by the tail term alone.
+
+% ---------------------------------------------------------------------
+\subsection{Evaluation}
+\label{sec:eval}
+
+The data are split in time as shown in Table~\ref{tab:split}.
+
+\begin{table}[H]
+\centering
+\caption{Temporal split for Bris and for this work. No model saw the test year.}
+\label{tab:split}
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lll}
+\toprule
+Split & Bris & This work \\
+\midrule
+Training   & Feb 2020 to Mar 2025 & Oct 2023 to Mar 2025 \\
+Validation & Apr to Jul 2025      & Apr to Jul 2025 \\
+Test       & none                 & Aug 2025 to Sep 2026 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Pre-registration.}
+Every comparison has a plan, a JSON file stating the models, the test
+cases, the primary endpoint, the rule for calling it positive or negative
+and the expected outcome. The plan is committed with its SHA-256 before
+the runs it describes are trained, and analyses not in a plan are labelled
+exploratory.
+
+\paragraph{Daily scores.}
+Forecasts with four members from 00\,UTC are verified against the daily
+Frost total from 06 to 06\,UTC that ends 30 hours ahead, at the nearest
+grid point, on the station-days where every model and MEPS exist, which
+gives 259\,178 station-days on the test year. The scores reported are the Brier score
+for more than 10, 20 and 50\,mm both raw and after month-out isotonic
+calibration (Eq.~\ref{eq:bscal}), the ROC area, and the frequency ratio, the mean
+forecast probability over the observed frequency.
+
+\paragraph{Calibration as a measure of ranking.}
+For a threshold $\tau$ the forecast probability is the share of the $M$
+members above it, $p_i = \frac1M\sum_{m=1}^{M}\mathbb 1[x_{i,m} > \tau]$.
+A model trained to focus on heavy rain predicts it more often than it
+happens, so the raw Brier score mixes two things, how well the model
+ranks wet days against dry ones and how reliable its probabilities are.
+To separate them, each model is also scored after isotonic regression,
+which fits a non-decreasing map from forecast probability to observed
+frequency. The map keeps the order of the forecasts, so it cannot add
+skill and leaves the ROC area unchanged. Each month is calibrated with a
+map fitted on all the other months,
+\begin{equation}
+  \mathrm{BS}_{\mathrm{cal}} = \frac1N\sum_{i=1}^{N}
+    \bigl(\hat g^{-k(i)}(p_i) - y_i\bigr)^2 ,
+  \label{eq:bscal}
+\end{equation}
+where $y_i$ is 1 if the observation exceeded $\tau$ and 0 otherwise, and
+$\hat g^{-k(i)}$ is the map fitted without the month of case $i$.
+Calibration is used here only as a measure of ranking, not as a
+post-processing method. The raw forecast is what an operational centre
+judges a model on, and the raw scores are reported beside every
+calibrated one.
+
+\paragraph{Six-hour scores.}
+To match how Bris is verified by MET Norway \todo{cite}, raw six-hour
+precipitation is also scored at leads 6 to 36 hours pooled, at thresholds 0.5
+to 20\,mm, as Brier skill score against climatology. MEPS enters with
+fifteen members and the fine-tuned models with their first fifteen of
+sixteen, all taken at the nearest grid point, so the comparison uses the
+same number of members and the same interpolation for both.
+
+\paragraph{Uncertainty.}
+Differences between two models are paired case by case, and their 95\,\%
+intervals come from a block bootstrap that resamples whole seven-day
+blocks of dates 5\,000 times, so that one weather system over many
+gauges counts as one event. A difference is called significant when the
+interval excludes zero.
+
+\subsection{Hardware}
+\label{sec:hardware}
+
+All experiments were run on the eX3 cluster at Simula Research
+Laboratory. Although Bris has only 247\,M parameters, it operates on a
+stretched grid of 1\,359\,281 nodes, and the activations over this grid,
+not the weights, use most of the memory. A single 1024-channel tensor
+over the grid is 5\,GiB per member, and fine-tuning with three members
+used 143.0 of the 143.8\,GiB available on one NVIDIA H200 NVL, the only
+GPU available that could hold it. Inference and dataset processing ran
+on whichever GPU was free.

@@ -1,0 +1,24 @@
+% Add to the preamble of the ICML template.
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{adjustbox}   % shrinks a table to the column width only when it is wider
+\usepackage{tikz}
+\usepackage{float}      % [H] keeps every table and figure where the text puts it
+% a 95 % interval set small under its estimate in a table
+\providecommand{\ci}[1]{{\scriptsize\color{black!65}#1}}
+\providecommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+% In the document body, in place of the current sections.
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_background}
+\input{sections/04_method}
+\input{sections/05_experiments}
+\input{sections/06_discussion}
+\input{sections/07_conclusion}
+\input{sections/08_reproducibility}
+% \section*{Impact Statement} ... your current text
+% \bibliography{...}
+% \appendix ...

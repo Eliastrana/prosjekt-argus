@@ -14,6 +14,7 @@ const navItems = [
   // { href: "/steps", label: "Fremgang" },
   { href: "/blog", label: "Blog" },
   { href: "/modeller", label: "Modeller" },
+  { href: "/paper", label: "Oppgaven" },
 ];
 
 /* Moves one of the bar's markers (the active pill or the hover pill) onto an

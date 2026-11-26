@@ -1,0 +1,26 @@
+% House style: no colons or em dashes in prose, ranges written with "to".
+% Floats use [H] (float package) so they sit where the text puts them.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Ranking and reliability.}
+Calibration cannot add skill and leaves the ROC area unchanged, so a gain
+that appears only after calibration is a gain in ranking. The tail term
+makes the model rank wet days better, with ROC area 0.90 against 0.86 at
+20\,mm, but it also widens the precipitation ensemble so that more members
+cross a high threshold than should. A forecaster sees the raw ensemble,
+and an operational centre judges a model on it, so a better ranking is
+only half of an improvement.
+
+\paragraph{Why the raw gain varies between seeds.}
+\todo{the frequency ratio per seed against the raw change; the pooled
+eight-member result where seed 1 of the control arm gains more from
+pooling than any other model, which is not yet explained.}
+
+\paragraph{Limitations.}
+One test year. Leads up to 36 hours. Training with one step at a time,
+while Bris was trained over several steps, and the gain is largest at 12
+to 18 hours and gone at 36. Three training members and four or sixteen
+forecast members. MEPS is compared without MET Norway's own
+post-processing.

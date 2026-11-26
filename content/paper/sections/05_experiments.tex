@@ -1,0 +1,204 @@
+% House style: no colons or em dashes in prose, ranges written with "to".
+% Floats use [H] (float package) so they sit where the text puts them.
+
+\providecommand{\ci}[1]{{\scriptsize\color{black!65}#1}}
+
+\section{Experiments}
+
+\label{sec:experiments}
+
+Table~\ref{tab:configs} lists every configuration. All fine-tunes use the
+same data and optimiser, three members in training and four in the
+forecasts, and the spectral term has weight 0.1.
+
+\begin{table}[H]
+\centering
+\caption{Configurations. Every tail term is a kernel CRPS on
+precipitation over the Nordic domain, with weight $\gamma$ in
+Eq.~\eqref{eq:loss}. Spectral marks the spectral term at weight 0.1.}
+\label{tab:configs}
+\small
+\begin{tabular}{llrc}
+\toprule
+Model & Threshold & $\gamma$ & Spectral \\
+\midrule
+Bris (original)     & n/a        & n/a    & yes \\
+Control             & n/a        & n/a    & no  \\
+Control + spectral  & n/a        & n/a    & yes \\
+\midrule
+A                   & 20\,mm     & 1371.6 & no  \\
+A + spectral        & 20\,mm     & 1371.6 & yes \\
+B                   & 5\,mm      & 83.98  & no  \\
+D                   & soft 5\,mm & 76.55  & no  \\
+E                   & none       & 13.03  & no  \\
+Pavo                & none       & 39.09  & no  \\
+Pavo + spectral     & none       & 39.09  & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:calibrated} gives an overview of the first comparisons in
+calibrated Brier score, and the subsections below take them one at a time.
+
+\begin{figure}[H]
+\centering
+% \todo{your pgfplots code for Figure 1}
+\caption{Paired change in calibrated Brier score for more than 20\,mm per
+day against the control arm, with 95\,\% block bootstrap intervals. Values
+below zero are better. All models are scored on the same 259\,178
+station-days at +30\,h.}
+\label{fig:calibrated}
+\end{figure}
+
+\subsection{Tail Terms With and Without a Threshold}
+\label{sec:variants}
+
+Table~\ref{tab:variants} lists the first round of variants against the
+control arm. Every tail term improves the calibrated Brier score at
+20\,mm, and the variant without a threshold does best. The thresholded
+variants differ little from each other, which suggests that the gain comes
+from the extra weight on precipitation more than from the threshold
+itself. The raw column shows the price. Every variant with a low threshold
+or none forecasts more than 20\,mm about 1.25 to 1.35 times as often as it
+happens, and is worse than the control arm in the raw forecast by 3 to 8
+percent, while A stays close to the observed frequency and is the only one
+that is better raw. A third of Pavo's dose (E) moves its frequency ratio
+only from 1.32 to 1.24.
+
+\begin{table}[H]
+\centering
+\caption{Daily precipitation over 20\,mm at +30\,h on the test year,
+259\,178 station-days, four members, nearest grid point. Change in Brier
+score in percent against the control arm on the same seed, with the
+95\,\% block bootstrap interval below each value. Negative is better. The
+ratio is the frequency ratio, the mean forecast probability over the observed
+frequency, 0.89 for the control arm. The raw column is exploratory.}
+\label{tab:variants}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Model & Calibrated & Raw & Ratio \\
+\midrule
+A (20\,mm)      & $-6.1$ & $-3.9$ & 0.97 \\
+                & \ci{$-9.0$ to $-3.8$}  & \ci{$-6.6$ to $-1.6$}  & \\
+B (5\,mm)       & $-6.7$ & $+7.0$ & 1.30 \\
+                & \ci{$-9.5$ to $-4.3$}  & \ci{$+2.1$ to $+11.9$} & \\
+D (soft 5\,mm)  & $-7.0$ & $+8.2$ & 1.35 \\
+                & \ci{$-9.8$ to $-4.5$}  & \ci{$+3.7$ to $+12.9$} & \\
+Pavo (none)     & $-7.1$ & $+6.6$ & 1.32 \\
+                & \ci{$-10.1$ to $-4.6$} & \ci{$+2.0$ to $+11.0$} & \\
+E (third dose)  & $-6.4$ & $+3.2$ & 1.24 \\
+                & \ci{$-8.8$ to $-4.5$}  & \ci{$-0.1$ to $+6.2$}  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Spectral Term}
+\label{sec:spectral}
+
+The first round dropped the spectral term, and the fields of the tail
+variants became noisy at small scales. Restoring it at Bris's weight of
+0.1 improved the control arm by 4.3\,\% at 20\,mm and brought its
+spectrum back to that of the analysis. Against this stronger control arm,
+Pavo with the spectral term is 3.9\,\% better (interval $-5.9$ to
+$-1.8$\,\%) and its small-scale variance \todo{spectra numbers}. All later
+experiments keep the spectral term.
+
+\subsection{Training Seeds}
+\label{sec:seeds}
+
+One training run is one draw, and an earlier variant moved from $-6.1$ to
+$-2.6$\,\% between two seeds. Pavo with the spectral term and its control
+arm were therefore trained on two more seeds. Table~\ref{tab:seeds} shows
+that the calibrated gain holds on all three, with a mean of $-3.4$\,\%
+(interval $-4.7$ to $-2.1$\,\%), which was the frozen primary endpoint.
+
+\begin{table}[H]
+\centering
+\caption{Pavo with the spectral term minus the control arm with the
+spectral term on the same seed. Change in Brier score over 20\,mm per day
+at +30\,h in percent, 259\,178 station-days, with the 95\,\% interval
+below each value. The raw column is exploratory.}
+\label{tab:seeds}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Seed & Calibrated & Raw & Freq.\ ratio \\
+\midrule
+1    & $-3.9$ & $+2.3$ & 1.14 \\
+     & \ci{$-5.9$ to $-1.8$} & \ci{$-0.7$ to $+5.2$} & \\
+2    & $-3.6$ & $-1.6$ & 1.06 \\
+     & \ci{$-5.3$ to $-2.1$} & \ci{$-4.1$ to $+0.5$} & \\
+3    & $-2.7$ & $-3.8$ & 0.90 \\
+     & \ci{$-4.2$ to $-1.3$} & \ci{$-6.0$ to $-1.7$} & \\
+\midrule
+Mean & $-3.4$ & $-1.1$ & \\
+     & \ci{$-4.7$ to $-2.1$} & \ci{$-2.9$ to $+0.6$} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Oversampling Instead of a Loss Term}
+\label{sec:oversample}
+
+A simpler explanation for the gain is that the tail term only gives the
+few wet states more weight per batch, which oversampling would also do.
+Drawing the wettest training states four times as often gave the control
+arm no gain ($+0.4$\,\%, interval $-1.6$ to $+2.8$\,\%) and gave Pavo
+nothing on top ($+0.5$\,\% at 20\,mm, $+1.3$\,\% worse at 10\,mm), while
+temperature became 1.3\,\% worse. The gain lies in how the loss weighs
+errors, not in how often wet states are seen.
+
+\subsection{Sixteen Members Against MEPS and Bris}
+\label{sec:m16}
+
+Four members give only five probability levels. On 160 days spread over
+the test year, sixteen members of the released Bris, the control arm
+and Pavo were run and compared with all fifteen members of MEPS on
+98\,117 station-days. In calibrated Brier at 20\,mm per day, Pavo is
+5.2\,\% better than the control arm ($-8.0$ to $-3.0$\,\%) and 7.1\,\%
+better than the released Bris ($-12.4$ to $-2.5$\,\%), and it cannot be
+told apart from MEPS ($+0.4$\,\%, $-5.3$ to $+6.8$\,\%). The released Bris
+is 8.1\,\% behind MEPS ($+1.7$ to $+16.7$\,\%).
+
+\subsection{Raw Six-Hour Forecasts}
+\label{sec:raw}
+
+Table~\ref{tab:raw6h} scores the same forecasts the way MET Norway
+verifies Bris, raw and per six hours, with fifteen members on each side.
+Fine-tuning alone improves the released model clearly, the control arm
+is 4.4\,\% better at 1\,mm ($-8.0$ to $-0.9$\,\%) and 4.7\,\% better at
+10\,mm ($-8.6$ to $-1.3$\,\%). The tail term adds little to this in the
+raw forecast. Pavo is slightly better than the control arm up to 2\,mm,
+equal at 5 and 10\,mm, and worse over 20\,mm ($+5.3$\,\%, $+0.8$ to
+$+10.1$\,\%), where it forecasts the event in 0.25\,\% of cases against
+0.19\,\% observed. After calibration the same forecasts favour Pavo at
+every threshold.
+
+\begin{table}[H]
+\centering
+\caption{Raw Brier skill score of six-hour precipitation, leads 6 to
+36\,h pooled, 393\,465 cases at 506 gauges, fifteen members each, nearest
+grid point. Exploratory.}
+\label{tab:raw6h}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Threshold & Bris & Control & Pavo & MEPS \\
+\midrule
+1\,mm  & 0.455 & 0.479 & 0.486 & 0.517 \\
+10\,mm & 0.227 & 0.263 & 0.265 & 0.273 \\
+20\,mm & 0.131 & 0.171 & 0.127 & 0.165 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A Less Wet Tail Term}
+\label{sec:half}
+
+Table~\ref{tab:seeds} suggests that the raw score follows the wetness of
+each draw. A plan frozen before training halves Pavo's weight to
+$\gamma = 19.545$ on the same three seeds, with raw Brier over 20\,mm per
+six hours against the control arm as the primary endpoint.
+\todo{results when the runs are scored.}

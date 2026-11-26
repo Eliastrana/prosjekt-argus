@@ -1,0 +1,30 @@
+% House style: no colons or em dashes in prose, ranges written with "to".
+% Floats use [H] (float package) so they sit where the text puts them.
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Data-driven weather models.}
+\todo{GraphCast, Pangu, FourCastNet, GenCast, AIFS and AIFS-CRPS (Lang et
+al.), Bris (Nordhagen et al.\ 2025). One or two sentences each, ending on
+the known weakness for extremes and precipitation.}
+
+\paragraph{Proper scores for ensembles.}
+The CRPS is a proper score for probabilistic forecasts \todo{Gneiting and
+Raftery 2007}. Its ensemble estimator is biased towards too little
+spread for small ensembles, which the fair CRPS corrects \todo{Ferro
+2014}. AIFS-CRPS and Bris train on an almost-fair mixture of the two
+\todo{Lang et al.\ 2024}.
+
+\paragraph{Weighting the tail.}
+The threshold-weighted CRPS focuses a proper score on a region of
+interest by transforming forecast and observation with a chaining
+function before scoring \todo{Gneiting and Ranjan 2011, Allen et al.\
+2023}. Loss weighting and oversampling of rare events are the usual
+alternatives in machine learning \todo{cite}.
+
+\paragraph{Post-processing.}
+Calibration against station observations improves raw ensemble forecasts
+regardless of the model that made them \todo{the NPG 2024 paper MET
+pointed to, plus isotonic regression references}. Here calibration serves
+only to separate ranking from reliability, not as a method.

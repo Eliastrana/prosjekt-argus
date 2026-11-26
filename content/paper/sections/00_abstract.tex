@@ -1,0 +1,18 @@
+% House style: no colons or em dashes in prose, ranges written with "to".
+% Floats use [H] (float package) so they sit where the text puts them.
+
+\begin{abstract}
+Machine-learned weather models are known to underestimate heavy
+precipitation. This work fine-tunes Bris, the probabilistic data-driven
+model of MET Norway, with an additional kernel CRPS term on precipitation over the
+limited-area domain, on top of the model's own almost-fair CRPS and
+spectral loss. Fine-tuning runs for 2\,000 steps on a single GPU, and every
+variant is compared with a control arm trained identically without the
+extra term. Each comparison is planned and frozen before its forecasts
+exist. On a full test year the variant without a threshold lowers the
+calibrated Brier score for more than 20\,mm per day by 3.4\,\% against the
+control arm, averaged over three training seeds, and with sixteen members
+it matches the operational MEPS ensemble. In the raw forecast the gain is
+smaller, because the extra term makes the model forecast heavy rain too
+often. \todo{one sentence on the half-dose result}
+\end{abstract}
