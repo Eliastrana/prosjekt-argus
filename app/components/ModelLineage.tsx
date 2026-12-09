@@ -93,6 +93,15 @@ const TREE: TreeNode = {
                     { tag: "tailCfft2000s2", label: "Ny trekning", change: "nytt seed", kind: "low" },
                     { tag: "tailCfft2000s3", label: "Tredje trekning", change: "nytt seed", kind: "low" },
                     { tag: "tailCfft2000os", label: "+ oversampling", change: "våte dager oftere", kind: "low" },
+                    {
+                      tag: "tailCfft2000h", label: "Halv dose",
+                      change: "halve Pavos vekt",
+                      kind: "low",
+                      children: [
+                        { tag: "tailCfft2000hs2", label: "Ny trekning", change: "nytt seed", kind: "low" },
+                        { tag: "tailCfft2000hs3", label: "Tredje trekning", change: "nytt seed", kind: "low" },
+                      ],
+                    },
                   ],
                 },
               ],
