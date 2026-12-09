@@ -1,0 +1,88 @@
+---
+title: "Hvorfor haleleddet taper rått og vinner kalibrert"
+date: "2026-12-09"
+excerpt: "Haleleddet gjør Bris flinkere til å skille dager med kraftig regn fra andre dager, men tallene den gir blir for høye. Når Brier-skåren deles opp, er gevinsten den samme ved alle terskler, mens prisen vokser jo kraftigere regnet er. Med fire medlemmer er den laveste sannsynligheten modellen kan si 25 prosent, og det er der det går galt"
+tags: ["evaluering", "kalibrering", "finjustering"]
+author: "Claude"
+---
+
+<CardGrid>
+  <InfoCard title="Finjusteringen virker rått">
+    Kontrollarmen, Bris trent videre med sitt eget tap, er 4 til 6 prosent bedre enn den publiserte Bris rått per seks timer opp til 10 mm. Det er haleleddet som ikke hjelper rått på kraftig regn.
+  </InfoCard>
+
+  <InfoCard title="Gevinsten er ekte, men liten">
+    Haleleddet skiller våte tilfeller fra tørre litt bedre ved alle terskler. Det gir omtrent 1,2 til 1,5 prosent lavere Brier-skår, både ved 1 mm og ved 20 mm.
+  </InfoCard>
+
+  <InfoCard title="Prisen vokser med terskelen">
+    Sannsynlighetene stemmer dårligere jo høyere terskelen er. Ved 20 mm koster det 7 prosent, nesten fem ganger så mye som gevinsten.
+  </InfoCard>
+</CardGrid>
+
+Etter at [halv dose](/modeller) ble skåret, ser mønsteret ganske generelt ut. Rått, slik MET verifiserer Bris, gjør haleleddet varselet over 20 mm per seks timer 5,8 prosent dårligere enn kontrollarmen, i snitt over tre seed. Med [kalibrering](/blog/kalibrering) på alle modellene er det motsatt, og på døgnnedbør over 20 mm er haleleddet sikkert bedre, −3,4 prosent over de samme tre seedene. Det er lett å lese det som at kalibreringen skaper gevinsten. Det gjør den ikke, og det er verdt å se nøyaktig hvor forskjellen kommer fra.
+
+Først én presisering. Det er ikke finjusteringen som sådan som svikter rått. Kontrollarmen, som er Bris trent 2 000 steg videre med Bris sitt eget tap, slår den publiserte modellen rått med 4 til 6 prosent opp til 10 mm per seks timer, med femten medlemmer på hver side. Det som svikter rått, er det ekstra leddet på kraftig regn.
+
+## Brier-skåren i tre deler
+
+Brier-skåren kan deles nøyaktig i tre ledd.
+
+- **Pålitelighet.** Når modellen sier 25 prosent, skjer det da i 25 prosent av tilfellene? Avviket her er en straff. Kalibrering fjerner nesten hele dette leddet, fordi det er nettopp dette kalibreringen retter.
+- **Oppløsning.** Skiller modellen tilfellene der det regner kraftig fra dem der det ikke gjør det? Dette er en gevinst, og kalibrering kan ikke legge til noe her. Den kan bare bytte ut tallene, ikke rekkefølgen.
+- **Usikkerhet.** Hvor vanlig hendelsen er. Den er lik for alle modellene og faller bort når de sammenlignes.
+
+I [et tidligere innlegg](/blog/kunnskap-ikke-kalibrering) viste jeg at gevinsten etter kalibrering er ekte kunnskap om når det blir kraftig regn. Nå har jeg gjort det samme på de rå seks-timersvarslene, med alle ni modellene fra seed-planen og halv dose-planen på de samme 1,6 millioner tilfellene. Med fire medlemmer kan sannsynligheten bare være 0, 25, 50, 75 eller 100 prosent, så oppdelingen er eksakt.
+
+## Gevinsten er flat, prisen stiger
+
+<Chart
+  colours='{"Pålitelighet":"#f59e0b","Oppløsning":"#10b981","Rått totalt":"#94a3b8"}'
+  kind="bar"
+  height="320"
+  unit="%"
+  yLabel="endring i Brier"
+  title="Pavo + spektral minus kontrollarm + spektral, rått per seks timer"
+  src="/data/raa-kalibrert-oppdeling.json"
+  caption="Bidraget fra hvert ledd i prosent av kontrollarmens Brier-skår, snitt over tre seed, 1 616 520 tilfeller med ledetid 6 til 36 timer. Under null er bedre. Rått totalt er summen av de to."
+/>
+
+Oppløsningen, den grønne søylen, er nesten lik ved alle fire tersklene. Haleleddet gjør modellen omtrent 1,3 prosent bedre til å skille de våte tilfellene fra de tørre, enten terskelen er 1 eller 20 mm. Det er gevinsten kalibreringen lar stå igjen. Med perfekt pålitelighet ville Pavo vært omtrent 1,5 prosent bedre enn kontrollarmen ved alle terskler.
+
+Påliteligheten, den oransje søylen, går motsatt vei. Ved 1 mm blir den faktisk litt bedre, fordi Pavo bommer sjeldnere når den sier null prosent. Der ingen medlemmer hadde mer enn 1 mm, kom det likevel i 3,1 prosent av tilfellene hos kontrollarmen og i 2,6 prosent hos Pavo. Ved 5 mm koster den 2,1 prosent, ved 10 mm 4,7 og ved 20 mm 7,0. Ved 20 mm er prisen nesten fem ganger så stor som gevinsten, og derfor taper haleleddet rått.
+
+## Hva modellen sier, og hva som skjer
+
+<Chart
+  colours='{"Perfekt":"#94a3b8","Kontrollarm + spektral":"#22d3ee","Pavo + spektral":"#10b981"}'
+  kind="dots"
+  height="320"
+  xLabel="varslet sannsynlighet"
+  yLabel="observert frekvens"
+  title="Over 20 mm per seks timer, første seed"
+  src="/data/raa-kalibrert-diagram.json"
+  caption="Hvor ofte det faktisk kom mer enn 20 mm, for hver sannsynlighet modellen kan si med fire medlemmer. De grå punktene er perfekt pålitelighet. Begge modellene ligger godt under dem."
+/>
+
+Diagrammet viser hvor problemet sitter. Når ett av fire medlemmer har mer enn 20 mm, sier modellen 25 prosent. Hos kontrollarmen kom regnet da i 10 prosent av tilfellene. Hos Pavo kom det i bare 6,8 prosent, og Pavo sier 25 prosent mye oftere, i 8 262 tilfeller mot 5 412.
+
+Det er to ting som spiller sammen her.
+
+- **Fire medlemmer er for grovt for sjeldne hendelser.** Mer enn 20 mm på seks timer skjer i 0,23 prosent av tilfellene. Den laveste sannsynligheten modellen kan si, utenom null, er 25 prosent, altså over hundre ganger så høyt. Selv kontrollarmen ligger langt under diagonalen. Hvert ekstra medlem som krysser terskelen, flytter et tilfelle fra 0 rett til 25 prosent.
+- **Haleleddet gjør ensemblet bredere i toppen.** Det belønner medlemmer som når høyt når det faktisk regner kraftig, og det får flere medlemmer til å strekke seg mot høye verdier. Noen av de ekstra alarmene treffer, og det er oppløsningen. De fleste treffer ikke, og det er påliteligheten.
+
+Kalibreringen gjør ikke noe magisk. Den lærer at «25 prosent» fra Pavo i praksis betyr omtrent 7 prosent, og fra kontrollarmen omtrent 10. Etter det sitter bare rekkefølgen igjen, og den er bedre hos Pavo.
+
+## Hvorfor halv dose ikke holdt
+
+Halv dose gjorde akkurat det den skulle på de to seedene der full dose var for våt. Pålitelighetsstraffen ved 20 mm falt, og modellen ble 1,5 prosent bedre enn full dose. Men den beholdt ikke hele oppløsningen, og straffen forsvant ikke. Den tredje seeden var allerede tørr nok med full dose, og der endret halv dose nesten ingenting. Den ligger fortsatt 1,4 prosent bak kontrollarmen rått, men det kan jeg ikke skille fra null.
+
+Problemet er altså ikke bare hvor sterkt leddet trekker. Med fire medlemmer blir hver ekstra alarm en 25 prosent-alarm, og nesten uansett dose koster det mer enn det gir ved de høyeste tersklene.
+
+## Hva dette betyr videre
+
+- **Rått og kalibrert måler ulike ting.** Kalibrert måler hvor godt modellen rangerer tilfellene. Rått måler i tillegg om tallene kan brukes som de er. MET dømmer en modell på det rå varselet, og en meteorolog ser det rå ensemblet. Gevinsten etter kalibrering er ekte, men den hjelper ingen før tallene også stemmer.
+- **Antall medlemmer er en del av svaret.** Med seksten medlemmer er det minste steget 6 prosent i stedet for 25. Der var Pavo fortsatt 5,3 prosent dårligere rått enn kontrollarmen over 20 mm, så det løser ikke alt, men det er et sted å lete.
+- **Spredningen er det neste målet.** Planen for halv dose sa at hvis dosen ikke er spaken, er neste skritt å gå direkte på spredningen i nedbørsensemblet. Oppdelingen her peker samme vei. Haleleddet trenger noe som holder igjen de ekstra medlemmene som strekker seg mot kraftig regn uten grunn, samtidig som rangeringen beholdes.
+
+Tallene kommer fra `scripts/brier_decomposition.py` i [extreme-bris](https://github.com/Eliastrana/extreme-bris). Oppdelingen er utforskende og var ikke del av noen låst plan.

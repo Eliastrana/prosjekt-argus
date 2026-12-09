@@ -1,0 +1,74 @@
+[
+{
+"x": 0,
+"y": -1.1,
+"label": "Over 1 mm",
+"group": "Pålitelighet"
+},
+{
+"x": 1,
+"y": -1.3,
+"label": "Over 1 mm",
+"group": "Oppløsning"
+},
+{
+"x": 2,
+"y": -2.4,
+"label": "Over 1 mm",
+"group": "Rått totalt"
+},
+{
+"x": 3,
+"y": 2.1,
+"label": "Over 5 mm",
+"group": "Pålitelighet"
+},
+{
+"x": 4,
+"y": -1.4,
+"label": "Over 5 mm",
+"group": "Oppløsning"
+},
+{
+"x": 5,
+"y": 0.7,
+"label": "Over 5 mm",
+"group": "Rått totalt"
+},
+{
+"x": 6,
+"y": 4.7,
+"label": "Over 10 mm",
+"group": "Pålitelighet"
+},
+{
+"x": 7,
+"y": -1.5,
+"label": "Over 10 mm",
+"group": "Oppløsning"
+},
+{
+"x": 8,
+"y": 3.3,
+"label": "Over 10 mm",
+"group": "Rått totalt"
+},
+{
+"x": 9,
+"y": 7.0,
+"label": "Over 20 mm",
+"group": "Pålitelighet"
+},
+{
+"x": 10,
+"y": -1.2,
+"label": "Over 20 mm",
+"group": "Oppløsning"
+},
+{
+"x": 11,
+"y": 5.8,
+"label": "Over 20 mm",
+"group": "Rått totalt"
+}
+]
