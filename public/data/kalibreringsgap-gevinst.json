@@ -1,0 +1,74 @@
+[
+{
+"x": 0,
+"y": 6.3,
+"label": "Over 5 mm",
+"group": "Bris"
+},
+{
+"x": 1,
+"y": 9.2,
+"label": "Over 5 mm",
+"group": "Kontrollarm"
+},
+{
+"x": 2,
+"y": 11.2,
+"label": "Over 5 mm",
+"group": "Pavo"
+},
+{
+"x": 3,
+"y": 10.4,
+"label": "Over 5 mm",
+"group": "Halv dose"
+},
+{
+"x": 4,
+"y": 5.0,
+"label": "Over 10 mm",
+"group": "Bris"
+},
+{
+"x": 5,
+"y": 8.3,
+"label": "Over 10 mm",
+"group": "Kontrollarm"
+},
+{
+"x": 6,
+"y": 12.6,
+"label": "Over 10 mm",
+"group": "Pavo"
+},
+{
+"x": 7,
+"y": 11.2,
+"label": "Over 10 mm",
+"group": "Halv dose"
+},
+{
+"x": 8,
+"y": 3.8,
+"label": "Over 20 mm",
+"group": "Bris"
+},
+{
+"x": 9,
+"y": 8.8,
+"label": "Over 20 mm",
+"group": "Kontrollarm"
+},
+{
+"x": 10,
+"y": 15.0,
+"label": "Over 20 mm",
+"group": "Pavo"
+},
+{
+"x": 11,
+"y": 13.3,
+"label": "Over 20 mm",
+"group": "Halv dose"
+}
+]
