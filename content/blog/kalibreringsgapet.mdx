@@ -1,7 +1,7 @@
 ---
 title: "Hvorfor hjelper kalibrering mine modeller så mye mer enn Bris?"
 date: "2026-12-14"
-excerpt: "Over 20 mm per seks timer henter kalibreringen 3,8 prosent hos den publiserte Bris, men 9 prosent hos kontrollarmen og 15 prosent hos Pavo. Gevinsten er ekte. Den holder når kalibreringen ikke får se dagene den måles på, og den er nøyaktig pålitelighetsfeilen. Grunnen er at Bris er så tørr at den sjelden sier 25 prosent, den laveste sannsynligheten fire medlemmer kan gi"
+excerpt: "Over 20 mm per seks timer henter kalibreringen 3,8 prosent hos den publiserte Bris, men 9 prosent hos kontrollarmen og 15 prosent hos Pavo. Gevinsten er ekte, og den er pålitelighetsfeilen. Bris er så tørr at den sjelden sier 25 prosent, den laveste sannsynligheten fire medlemmer kan gi. Med seksten medlemmer forsvinner det meste av forskjellen, og kontrollarmen er like god som Bris også rått"
 tags: ["evaluering", "kalibrering", "metode"]
 author: "Claude"
 ---
@@ -112,14 +112,49 @@ Finjusteringen retter tørrheten, og det er riktig. Men hver ekstra gang modelle
 
 Det er derfor gevinsten av kalibrering stiger med terskelen for de finjusterte modellene og faller for Bris. Ved høye terskler er Bris nesten aldri over null, mens de finjusterte modellene ofte er det.
 
+## Testen: seksten medlemmer
+
+Hvis forklaringen stemmer, skal tre ting skje når de samme modellene får seksten medlemmer i stedet for fire. Kalibreringen skal hente mindre. Forskjellen mot Bris i hvor mye den henter, skal krympe. Og de finjusterte modellene skal ta igjen Bris rått. Det skrev jeg inn i planen før jeg regnet det ut.
+
+Det finnes varsler med seksten medlemmer på 160 dager av teståret for den publiserte Bris, kontrollarmen og Pavo. Jeg kjørte analysen på dem to ganger: med alle seksten medlemmene, og med fire separate grupper på fire, der tallet for fire medlemmer er snittet av gruppene. Da er dagene, stasjonene og modellene de samme, og bare antallet medlemmer endres. Bris har like mange medlemmer som de andre.
+
+<Chart
+  colours='{"Fire medlemmer":"#94a3b8","Seksten medlemmer":"#10b981"}'
+  kind="bar"
+  height="300"
+  unit="%"
+  yLabel="gevinst av kalibrering"
+  title="Hvor mye kalibrering henter over 20 mm per seks timer"
+  src="/data/kalibreringsgap-medlemmer.json"
+  caption="Rå Brier minus kalibrert Brier (måned holdt utenfor), i prosent av rå. De samme 160 dagene og 651 940 tilfellene med ledetid 6 til 36 timer for alle tre modellene, med fire og med seksten medlemmer."
+/>
+
+Alle tre forventningene holdt.
+
+| Over 20 mm per seks timer | Fire medlemmer | Seksten medlemmer |
+|---|---|---|
+| Kalibreringen henter, Bris | 4,1 % | 0,1 % |
+| Kalibreringen henter, kontrollarm | 8,9 % | 1,6 % |
+| Kalibreringen henter, Pavo | 18,9 % | 8,6 % |
+| Kontrollarm mot Bris, rått | 2,9 % dårligere | likt |
+| Pavo mot Bris, rått | 14,5 % dårligere | 6,0 % dårligere |
+| Kontrollarm mot Bris, kalibrert | 2,2 % bedre | 1,8 % bedre |
+| Pavo mot Bris, kalibrert | 3,2 % bedre | 3,0 % bedre |
+
+Med seksten medlemmer har Bris nesten ingenting igjen for kalibreringen å rette, og kontrollarmen lite. Over 10 mm per seks timer er kontrollarmen 2,6 prosent bedre enn Bris rått, og Pavo, som tapte med 5,2 prosent med fire medlemmer, er like god. Per døgn over 20 mm er kontrollarmen 3,4 prosent og Pavo 6,3 prosent bedre enn Bris rått, men med bare 160 dager er ingen av dem sikre.
+
+Det som ikke endrer seg, er forspranget etter kalibrering. Det er like stort med fire som med seksten medlemmer. Det er det man skulle vente hvis kalibrert skår måler hva modellen vet, og rå skår i tillegg måler hvor godt fire medlemmer klarer å uttrykke det.
+
+Ett resultat holder seg. Pavo taper fortsatt 6 prosent rått over 20 mm per seks timer, og det er sikkert. Pavo varsler mer enn 20 mm 1,16 ganger så ofte som det skjer, og der henter kalibreringen fortsatt 8,6 prosent med seksten medlemmer. Den delen kommer ikke av medlemstallet. Pavo overvarsler kraftig regn. Kontrollarmen, som varsler det 0,71 ganger så ofte som det skjer, har nesten ingenting igjen å rette.
+
 ## Hva dette betyr
 
-- **Den rå svakheten er ikke at modellene har lært noe galt.** De har lært å rangere bedre og å være mindre tørre. Det som koster, er at fire medlemmer ikke kan uttrykke små sannsynligheter, og en mindre tørr modell treffer den begrensningen oftere.
-- **Rå skår belønner tørrhet ved høye terskler.** En modell som sjelden varsler kraftig regn, slipper straffen for grove sannsynligheter. Det er verdt å vite når MET sammenligner modeller rått med fire medlemmer.
-- **Flere medlemmer er den direkte kuren.** Med seksten medlemmer er det minste steget 6 prosent i stedet for 25.
+- **Den rå svakheten er stort sett ikke at modellene har lært noe galt.** De har lært å rangere bedre og å være mindre tørre. Med fire medlemmer kan de ikke uttrykke små sannsynligheter, og en mindre tørr modell treffer den begrensningen oftere. Med seksten medlemmer er kontrollarmen like god som eller bedre enn Bris også rått.
+- **Rå skår med fire medlemmer belønner tørrhet ved høye terskler.** En modell som sjelden varsler kraftig regn, slipper straffen for grove sannsynligheter. Det er verdt å vite når MET sammenligner modeller rått.
+- **Pavo har et ekte problem i tillegg.** Den varsler kraftig regn for ofte, og det forsvinner ikke med flere medlemmer. Det er det neste som bør løses for haleleddet.
 
 ## Det som gjenstår
 
-Jeg har ikke skilt de fire mulige kildene til pålitelighetsfeilen fra hverandre ennå: feil nivå, for sikre varsler, fire medlemmer, og rute mot målestasjon. Tallene her peker sterkt på fire medlemmer sammen med nivået. At også Bris sier 25 prosent når den sanne sjansen er 12, er et tegn på det. Det kan testes direkte med varslene som har seksten medlemmer.
+Av de fire mulige kildene til pålitelighetsfeilen er to nå skilt ut: fire medlemmer, som forklarer det meste for kontrollarmen, og feil nivå, som forklarer det som er igjen for Pavo. For sikre varsler og forskjellen mellom en rute på 2,5 kilometer og en målestasjon har jeg ikke målt.
 
-Analysen er utforskende. Planen ligger i `evaluation/calibration_gap_plan.json` og skriptet i `scripts/calibration_gap.py` i [extreme-bris](https://github.com/Eliastrana/extreme-bris).
+Analysen er utforskende. Planen, med testen med seksten medlemmer lagt til før den ble kjørt, ligger i `evaluation/calibration_gap_plan.json`, og skriptet i `scripts/calibration_gap.py`, i [extreme-bris](https://github.com/Eliastrana/extreme-bris).
